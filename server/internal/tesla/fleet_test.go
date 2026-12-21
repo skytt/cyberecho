@@ -16,7 +16,6 @@ import (
 	"time"
 
 	"github.com/teslamotors/vehicle-command/pkg/protocol"
-	signPkg "github.com/teslamotors/vehicle-command/pkg/sign"
 )
 
 func TestFleetAPIAuthorizationURL(t *testing.T) {
@@ -293,7 +292,7 @@ func TestJWSFormatMatchesTeslaSpec(t *testing.T) {
 		t.Fatalf("telemetryConfigOnlyClaims: %v", err)
 	}
 
-	token, err := signPkg.SignMessageForFleet(privKey, telemetryJWSApp, claims)
+	token, err := signMessageForFleet(privKey, telemetryJWSApp, claims)
 	if err != nil {
 		t.Fatalf("SignMessageForFleet: %v", err)
 	}

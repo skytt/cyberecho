@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -252,7 +253,7 @@ func (f *FleetAPI) configureTelemetryJWS(ctx context.Context, req FleetTelemetry
 	if err != nil {
 		return nil, err
 	}
-	token, err := sign.SignMessageForFleet(f.privateKey, telemetryJWSApp, claims)
+	token, err := signMessageForFleet(f.privateKey, telemetryJWSApp, claims)
 	if err != nil {
 		token2, retryErr := f.retryJWSConfigOnly(req.Config, "host")
 		if retryErr == nil {
@@ -273,12 +274,23 @@ func (f *FleetAPI) configureTelemetryJWS(ctx context.Context, req FleetTelemetry
 
 const telemetryJWSApp = "TelemetryClient"
 
+// jwsSignMu serializes calls to sign.SignMessageForFleet because
+// vehicle-command's internal/schnorr uses a package-level saferith.Modulus
+// whose underlying limbs slice is mutated in-place by saferith.CmpMod.
+var jwsSignMu sync.Mutex
+
+func signMessageForFleet(key protocol.ECDHPrivateKey, app string, claims jwt.MapClaims) (string, error) {
+	jwsSignMu.Lock()
+	defer jwsSignMu.Unlock()
+	return sign.SignMessageForFleet(key, app, claims)
+}
+
 func (f *FleetAPI) retryJWSConfigOnly(cfg FleetTelemetryReceiverConfig, hostField string) (string, error) {
 	claims, err := telemetryConfigOnlyClaims(cfg, hostField)
 	if err != nil {
 		return "", err
 	}
-	return sign.SignMessageForFleet(f.privateKey, telemetryJWSApp, claims)
+	return signMessageForFleet(f.privateKey, telemetryJWSApp, claims)
 }
 
 func (f *FleetAPI) sendJWS(ctx context.Context, vins []string, jwsToken string) (*FleetTelemetryConfigResult, error) {

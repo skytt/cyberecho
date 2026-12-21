@@ -782,7 +782,11 @@ func TestRunLoopStreamWakesImmediately(t *testing.T) {
 	_, streamCancel := context.WithCancel(ctx)
 	c.streamCancel = streamCancel
 
-	go c.Run(ctx)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		c.Run(ctx)
+	}()
 	time.Sleep(50 * time.Millisecond)
 
 	shift := "D"
@@ -791,7 +795,7 @@ func TestRunLoopStreamWakesImmediately(t *testing.T) {
 
 	cancel()
 	streamCancel()
-	time.Sleep(50 * time.Millisecond)
+	<-done
 
 	if c.state != StateStart {
 		t.Fatalf("expected StateStart from stream wakeup, got %v", c.state)
