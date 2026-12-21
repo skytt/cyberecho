@@ -1,21 +1,40 @@
 # CyberEcho
 
-开源的 **Tesla 车辆数据采集与分析平台**，由 **Go 服务端**（`api` + `collector` 双进程）与 **微信小程序前端** 组成，支持自部署。
+**English** | [简体中文](./README.zh-CN.md)
 
-参考 TeslaMate 的 PostgreSQL 数据模型与状态机设计，采用 Go 重写采集与 API 层，原生内嵌 **Tesla Fleet Telemetry**（WebSocket + Protobuf + mTLS）并支持本地 JWS 签发配置，免部署独立的 Vehicle Command Proxy。
+An open-source, self-hosted **Tesla vehicle data collection and analytics platform** built with a **Go backend** (`api` + `collector`) and a **WeChat Mini Program** frontend.
+
+Inspired by TeslaMate's PostgreSQL data model and state machine, CyberEcho rewrites the ingestion and API layers in Go with an **embedded Tesla Fleet Telemetry server** (WebSocket + Protobuf + mTLS) and **local JWS signing** — no standalone Vehicle Command Proxy required.
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](./LICENSE)
 
-## 核心特性
+## Screenshots
 
-- **双进程故障隔离**：`collector`（数据采集写入）与 `api`（HTTP 对外服务）解耦，通过 PostgreSQL `NOTIFY/LISTEN` 协调，互不影响。
-- **原生 Fleet Telemetry**：`collector` 内嵌 TLS WebSocket 服务，解析 44 个 Protobuf 遥测字段，支持按车自动合并部分事件并在断联时透明降级到 REST 轮询。
-- **免代理 JWS 签名**：基于官方 `vehicle-command` SDK 本地完成 `Tesla.SS256`（Schnorr/P-256）JWS 签名下发 `fleet_telemetry_config_jws`，无需额外维护 Vehicle Command Proxy。
-- **双 API 兼容 & 分区配置**：支持 Tesla Fleet API（`cn` / `global` 独立配置）与 Owner API 兼容回退。
-- **精细化行程与充电记录**：5 分钟内接续行程自动合并、DC/AC 充电能量分离、默认电价自动算费、电池模组温度追踪、高德/腾讯地图逆地理编码、地理围栏管理。
-- **微信小程序全栈配套**：TypeScript + Less + AntV F2，涵盖实时车况、行程轨迹与速度/功率图表、充电曲线与费用编辑、统计报表、地理围栏、Tesla OAuth 与 Virtual Key 配对引导。
+<table>
+  <tr>
+    <td align="center"><img src="./docs/images/overview.png" width="190" alt="Overview"/><br/><sub><b>Overview</b></sub></td>
+    <td align="center"><img src="./docs/images/drives-list.png" width="190" alt="Drives"/><br/><sub><b>Drive History</b></sub></td>
+    <td align="center"><img src="./docs/images/battery-charges.png" width="190" alt="Battery & Charges"/><br/><sub><b>Battery & Charges</b></sub></td>
+    <td align="center"><img src="./docs/images/settings.png" width="190" alt="Settings"/><br/><sub><b>Settings</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="./docs/images/drive-detail-map.png" width="190" alt="Drive Route & Energy"/><br/><sub><b>Route & Energy</b></sub></td>
+    <td align="center"><img src="./docs/images/drive-detail-charts.png" width="190" alt="Speed & Power Charts"/><br/><sub><b>Speed & Power Charts</b></sub></td>
+    <td align="center"><img src="./docs/images/drive-detail-tpms.png" width="190" alt="TPMS Trends"/><br/><sub><b>TPMS Trends</b></sub></td>
+    <td align="center"><img src="./docs/images/charge-detail.png" width="190" alt="Charge Detail"/><br/><sub><b>Charging Curve</b></sub></td>
+  </tr>
+</table>
 
-## 系统架构
+## Key Features
+
+- **Fault-Isolated Dual Processes**: `collector` (ingestion & state machine) and `api` (HTTP API) run as independent processes coordinated solely via PostgreSQL `NOTIFY/LISTEN`.
+- **Embedded Tesla Fleet Telemetry**: Built-in TLS WebSocket receiver inside `collector` parsing 44 Protobuf telemetry fields, merging partial updates per vehicle, and automatically falling back to REST polling on disconnect.
+- **Proxyless JWS Configuration**: Signs `fleet_telemetry_config_jws` locally (`Tesla.SS256` Schnorr/P-256 via Tesla's official `vehicle-command` SDK), eliminating the need to deploy a separate Vehicle Command HTTP Proxy.
+- **Multi-Region & Dual API Support**: Separate `cn` / `global` Fleet API configuration with Owner API compatibility fallback.
+- **Rich Trip & Charging Analytics**: Automatic merging of consecutive drives within 5 minutes, separate DC/AC charging energy accounting, automatic charge cost calculation, battery module temperature tracking, reverse geocoding (Amap / Tencent Maps), and geofences.
+- **WeChat Mini Program Frontend**: Built with TypeScript, Less, and AntV F2 — covering live vehicle overview, trip maps with speed/power charts, charging curves & cost editing, efficiency/mileage stats, geofences, and Tesla OAuth + Virtual Key pairing flows.
+
+## Architecture
 
 ```text
                Tesla Fleet Telemetry (WebSocket + Protobuf + mTLS)
@@ -40,55 +59,55 @@
                                    └─────────────────┘
 ```
 
-更详细的状态机、数据模型与接口说明请查看 [docs/architecture.md](./docs/architecture.md)。
+For full state machine rules, database schema, and API details, see [docs/architecture.md](./docs/architecture.md).
 
-## 目录结构
+## Repository Structure
 
 ```text
 cyberecho/
-├── server/                 # Go 服务端（api + collector 双进程）
-│   ├── biz/                # Hertz 路由、Handler、Proto 生成模型
-│   ├── cmd/                # api 与 collector 入口
-│   ├── config/             # 配置文件样例（config.example.yaml）
-│   ├── idl/                # Protobuf 接口定义
-│   ├── internal/           # 状态机、Telemetry、Tesla API、Repository、Service
-│   ├── migrations/         # PostgreSQL 迁移 SQL
-│   ├── scripts/            # 运维/本地调试工具（seed、地址回填、telemetry 配置）
-│   ├── Dockerfile          # 多阶段构建（collector / api）
-│   └── Makefile            # 构建、测试、Proto 代码生成
-├── miniapp/                # 微信小程序源码（TypeScript + Less + AntV F2）
-├── deploy/                 # 自部署 Docker Compose 与环境变量模板
-├── docs/                   # 架构文档与 Tesla Fleet 接入指南
+├── server/                 # Go backend (api + collector binaries)
+│   ├── biz/                # Hertz routers, handlers, and generated proto models
+│   ├── cmd/                # Entry points for api and collector
+│   ├── config/             # Example configuration (config.example.yaml)
+│   ├── idl/                # Protobuf API definitions
+│   ├── internal/           # State machine, Fleet Telemetry, Tesla API, repo, services
+│   ├── migrations/         # PostgreSQL SQL migrations
+│   ├── scripts/            # Utility CLIs (local seed, address backfill, telemetry config)
+│   ├── Dockerfile          # Multi-stage build (collector / api)
+│   └── Makefile            # Build, test, vet, and proto codegen commands
+├── miniapp/                # WeChat Mini Program source (TypeScript + Less + AntV F2)
+├── deploy/                 # Self-hosted Docker Compose & .env template
+├── docs/                   # Architecture and Tesla Fleet setup guides
 └── LICENSE                 # GNU AGPL-3.0
 ```
 
-## 快速开始
+## Quick Start
 
-### 1. 准备服务端配置
+### 1. Prepare Server Configuration
 
 ```bash
 cp server/config/config.example.yaml server/config/config.yaml
 cp deploy/.env.example deploy/.env
 ```
 
-编辑 `server/config/config.yaml`，至少填好以下配置：
+Edit `server/config/config.yaml` and configure at least:
 
-- `database.url`：PostgreSQL 连接串
-- `encryption_key`：64 位十六进制字符串（`openssl rand -hex 32`），用于加密存储 Tesla Token
-- `jwt_secret`：JWT 签名密钥
-- `wechat.app_id` / `wechat.app_secret`：微信小程序凭证（仅本地调试也可先用 `seed` 脚本签发测试 JWT）
-- `tesla_fleet`：按 `cn` / `global` 填写 Tesla Developer 应用凭证及密钥路径（详见 [docs/tesla-fleet-setup.md](./docs/tesla-fleet-setup.md)）
-- `geocoding`（可选）：高德或腾讯地图逆地理编码 Key
+- `database.url`: PostgreSQL connection string
+- `encryption_key`: 64-character hex string (`openssl rand -hex 32`) for encrypting stored Tesla tokens
+- `jwt_secret`: Secret key for JWT signing
+- `wechat.app_id` / `wechat.app_secret`: WeChat Mini Program credentials (optional if testing locally with the `seed` tool)
+- `tesla_fleet`: Per-region (`cn` / `global`) Tesla Developer app credentials and ECDSA P-256 key paths (see [docs/tesla-fleet-setup.md](./docs/tesla-fleet-setup.md))
+- `geocoding` (optional): Amap or Tencent Maps reverse geocoding key
 
-### 2. 启动 PostgreSQL 并执行数据库迁移
+### 2. Start PostgreSQL & Run Migrations
 
-使用 Docker Compose 启动数据库（或使用已有 PostgreSQL 16+ 实例）：
+Start PostgreSQL via Docker Compose (or point to an existing PostgreSQL 16+ instance):
 
 ```bash
 docker compose -f deploy/docker-compose.yml up -d postgres
 ```
 
-按顺序执行 `server/migrations/` 下的 `.up.sql` 迁移脚本：
+Apply the `.up.sql` migrations under `server/migrations/` in order:
 
 ```bash
 export DATABASE_URL="postgres://postgres:postgres@localhost:5432/cyberecho?sslmode=disable"
@@ -97,25 +116,25 @@ for f in server/migrations/*.up.sql; do
 done
 ```
 
-### 3. 启动服务端
+### 3. Run the Backend
 
-**方式 A：Docker Compose 一键构建运行**
+**Option A: Docker Compose (recommended for self-hosting)**
 
 ```bash
 docker compose -f deploy/docker-compose.yml up -d --build
 ```
 
-**方式 B：本地 Go 运行（适合开发调试）**
+**Option B: Run locally with Go**
 
 ```bash
 cd server
 make test
 go run ./cmd/api
-# 另开终端运行采集进程
+# In a second terminal:
 go run ./cmd/collector
 ```
 
-如需本地不经过微信登录直接测试接口，或使用 Owner API `refresh_token` 绑定车辆：
+For local API testing without WeChat login, or binding via Owner API `refresh_token`:
 
 ```bash
 cd server
@@ -123,31 +142,31 @@ go run ./scripts/seed -jwt
 go run ./scripts/seed -bind -token <tesla_refresh_token> -region cn -user 1
 ```
 
-### 4. 启动微信小程序
+### 4. Run the WeChat Mini Program
 
-1. 安装依赖：
+1. Install dependencies:
    ```bash
    cd miniapp
    npm install
    ```
-2. 修改 `miniapp/config/config.ts` 中的后端 `baseUrl`（本地开发默认 `http://localhost:8080`，生产环境填写你的 HTTPS API 域名）。
-3. 使用 **微信开发者工具** 导入 `miniapp/` 目录，将 `project.config.json` 中的 `appid` 替换为你的小程序 AppID（本地体验也可保持测试号）。
-4. 在微信开发者工具中执行 **工具 → 构建 npm**，即可编译预览。
+2. Update `baseUrl` in `miniapp/config/config.ts` (`http://localhost:8080` for local development, or your HTTPS API domain for production).
+3. Open `miniapp/` in **WeChat DevTools** and replace `appid` in `project.config.json` with your Mini Program AppID (or keep the test mode for local preview).
+4. Run **Tools → Build npm** in WeChat DevTools to compile and preview.
 
-## Tesla Fleet API 与 Telemetry 接入
+## Tesla Fleet API & Telemetry Setup
 
-Fleet API 涉及 ECDSA P-256 密钥对、`.well-known` 公钥托管、Partner 注册、Virtual Key 配对以及 Telemetry TLS/mTLS 接收配置，完整端到端步骤见：
+Setting up Tesla Fleet API requires generating an ECDSA P-256 key pair, hosting `.well-known/appspecific/com.tesla.3p.public-key.pem`, registering your partner domain, pairing the Virtual Key, and exposing the Telemetry TLS/mTLS endpoint. Follow the step-by-step guide:
 
 - [docs/tesla-fleet-setup.md](./docs/tesla-fleet-setup.md)
 
-## 文档索引
+## Documentation
 
-- [docs/architecture.md](./docs/architecture.md)：系统架构、数据模型、状态机与 API 概览
-- [docs/tesla-fleet-setup.md](./docs/tesla-fleet-setup.md)：Tesla Fleet API 与 Fleet Telemetry 端到端配置与排查指南
+- [docs/architecture.md](./docs/architecture.md): System architecture, data model, unified state machine, and API overview
+- [docs/tesla-fleet-setup.md](./docs/tesla-fleet-setup.md): End-to-end Tesla Fleet API & Fleet Telemetry setup and troubleshooting
 
-## 开源协议
+## License
 
-本项目采用 **[GNU Affero General Public License v3.0 (AGPL-3.0)](./LICENSE)** 协议开源。
+This project is licensed under the **[GNU Affero General Public License v3.0 (AGPL-3.0)](./LICENSE)**.
 
-- 欢迎个人自部署、学习交流与提交 PR。
-- 如果你修改了本项目代码并通过网络对外提供服务（例如托管运营或向第三方提供小程序/SaaS 服务），必须按照 AGPL-3.0 协议向用户公开修改后的完整源代码。
+- Personal self-hosting, learning, and pull requests are welcome.
+- If you modify this software and provide it as a network service (e.g., hosted SaaS or commercial Mini Program backend), you must make the complete corresponding source code available under AGPL-3.0.
