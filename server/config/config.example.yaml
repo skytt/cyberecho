@@ -1,0 +1,54 @@
+database:
+  url: postgres://postgres:postgres@postgres:5432/cyberecho?sslmode=disable
+
+log_level: info
+
+http:
+  port: 8080
+
+telemetry:
+  port: 8081
+  # Set to true when terminating Tesla mTLS directly in collector
+  require_client_cert: false
+  # Path to the TLS certificate chain / CA file presented to Tesla Fleet Telemetry
+  ca_file: "/etc/cyberecho/certs/telemetry-fullchain.pem"
+
+# 64-char hex (32 bytes AES-256). Generate with: openssl rand -hex 32
+encryption_key: ""
+
+jwt_secret: "change-me-in-production"
+
+wechat:
+  app_id: ""
+  app_secret: ""
+
+geocoding:
+  amap_key: ""
+  tencent_key: ""
+
+tesla_oauth:
+  base_url: "https://api.example.com"
+
+tesla_fleet:
+  public_key_file: "/etc/cyberecho/certs/public-key.pem"
+  private_key_file: "/etc/cyberecho/certs/private-key.pem"
+  global:
+    client_id: ""
+    client_secret: ""
+    audience: "https://fleet-api.prd.na.vn.cloud.tesla.com"
+    base_url: "https://api-global.example.com"
+    telemetry_base_url: "https://telemetry-global.example.com"
+    register_url: ""
+    partner_token: ""
+    auth_host: ""
+    api_host: ""
+  cn:
+    client_id: ""
+    client_secret: ""
+    audience: "https://fleet-api.prd.cn.vn.cloud.tesla.cn"
+    base_url: "https://api-cn.example.com"
+    telemetry_base_url: "https://telemetry-cn.example.com"
+    register_url: ""
+    partner_token: ""
+    auth_host: ""
+    api_host: ""

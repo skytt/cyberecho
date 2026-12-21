@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-cyberecho}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  collector:
+    build:
+      context: ../server
+      target: collector
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${TELEMETRY_PORT:-8081}:8081"
+    volumes:
+      - ../server/config/config.yaml:/etc/cyberecho/config.yaml:ro
+      - ./certs:/etc/cyberecho/certs:ro
+    environment:
+      CONFIG_PATH: /etc/cyberecho/config.yaml
+      TZ: ${TZ:-Asia/Shanghai}
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ../server
+      target: api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-8080}:8080"
+    volumes:
+      - ../server/config/config.yaml:/etc/cyberecho/config.yaml:ro
+      - ./certs:/etc/cyberecho/certs:ro
+    environment:
+      CONFIG_PATH: /etc/cyberecho/config.yaml
+      TZ: ${TZ:-Asia/Shanghai}
+    restart: unless-stopped
+
+volumes:
+  pgdata:

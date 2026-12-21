@@ -1,0 +1,36 @@
+# OS & IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+*.log
+
+# Local secrets & configs
+*.local.*
+.env
+deploy/.env
+deploy/certs/
+*.pem
+*.key
+*.crt
+server/config/config.yaml
+server/bin/
+server/output/
+server/.hz
+server/dumped_hertz_remote_config.json
+
+# Go build artifacts
+*.o
+*.a
+*.so
+*.exe
+*.test
+*.prof
+
+# Miniapp
+miniapp/node_modules/
+miniapp/miniprogram_npm/
+miniapp/miniprogram_dist/
+miniapp/package-lock.json
+miniapp/project.private.config.json

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "电池",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#111111",
+  "backgroundTextStyle": "light"
+}

@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package auth;
+
+option go_package = "github.com/skytt/cyberecho/server/biz/model/auth";
+
+import "api.proto";
+
+// --- Request / Response ---
+
+message WechatLoginReq {
+    string code = 1 [(api.body) = "code"];
+}
+
+message WechatLoginResp {
+    string token = 1 [json_name = "token"];
+    int64  user_id = 2 [json_name = "user_id"];
+    string nickname = 3 [json_name = "nickname"];
+    bool   tesla_bound = 4 [json_name = "tesla_bound"];
+}
+
+message RefreshReq {}
+
+message RefreshResp {
+    string token = 1 [json_name = "token"];
+}
+
+message CreateTeslaBindSessionReq {
+    string region = 1 [(api.body) = "region"];
+}
+
+message CreateTeslaBindSessionResp {
+    string session_id = 1 [json_name = "session_id"];
+    string bind_url = 2 [json_name = "bind_url"];
+    string expires_at = 3 [json_name = "expires_at"];
+}
+
+message GetTeslaBindSessionReq {
+    string session_id = 1 [(api.path) = "session_id"];
+}
+
+message GetTeslaBindSessionResp {
+    string session_id = 1 [json_name = "session_id"];
+    string status = 2 [json_name = "status"];
+    string region = 3 [json_name = "region"];
+    int32 cars_count = 4 [json_name = "cars_count"];
+    string expires_at = 5 [json_name = "expires_at"];
+    optional string completed_at = 6 [json_name = "completed_at"];
+    optional string error_code = 7 [json_name = "error_code"];
+    optional string error_message = 8 [json_name = "error_message"];
+}
+
+message TeslaOAuthCallbackReq {
+    string state = 1 [(api.query) = "state"];
+    string code = 2 [(api.query) = "code"];
+    string error = 3 [(api.query) = "error"];
+    string error_description = 4 [(api.query) = "error_description"];
+}
+
+message TeslaOAuthCallbackResp {}
+
+// --- Service ---
+
+service AuthService {
+    rpc WechatLogin(WechatLoginReq) returns(WechatLoginResp) {
+        option (api.post) = "/api/v1/auth/wechat-login";
+    }
+    rpc Refresh(RefreshReq) returns(RefreshResp) {
+        option (api.post) = "/api/v1/auth/refresh";
+    }
+    rpc CreateTeslaBindSession(CreateTeslaBindSessionReq) returns(CreateTeslaBindSessionResp) {
+        option (api.post) = "/api/v1/auth/tesla/bind-sessions";
+    }
+    rpc GetTeslaBindSession(GetTeslaBindSessionReq) returns(GetTeslaBindSessionResp) {
+        option (api.get) = "/api/v1/auth/tesla/bind-sessions/:session_id";
+    }
+    rpc TeslaOAuthCallback(TeslaOAuthCallbackReq) returns(TeslaOAuthCallbackResp) {
+        option (api.get) = "/oauth/tesla/callback";
+    }
+}

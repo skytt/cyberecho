@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package settings;
+
+option go_package = "github.com/skytt/cyberecho/server/biz/model/settings";
+
+import "api.proto";
+
+// --- Get ---
+
+message GetSettingsReq {}
+
+message GetSettingsResp {
+    int32  suspend_min = 1 [json_name = "suspend_min"];
+    int32  suspend_after_idle_min = 2 [json_name = "suspend_after_idle_min"];
+    bool   req_not_unlocked = 3 [json_name = "req_not_unlocked"];
+    bool   free_supercharging = 4 [json_name = "free_supercharging"];
+    bool   use_streaming_api = 5 [json_name = "use_streaming_api"];
+    bool   enabled = 6 [json_name = "enabled"];
+    bool   use_fleet_telemetry = 8 [json_name = "use_fleet_telemetry"];
+    optional double default_cost_per_kwh = 9 [json_name = "default_cost_per_kwh"];
+}
+
+// --- Update ---
+
+message UpdateSettingsReq {
+    optional double default_cost_per_kwh = 2 [(api.body) = "default_cost_per_kwh"];
+}
+
+message UpdateSettingsResp {}
+
+message ConfigureFleetTelemetryReq {}
+
+message ConfigureFleetTelemetryResp {
+    bool use_fleet_telemetry = 1 [json_name = "use_fleet_telemetry"];
+    string telemetry_endpoint = 2 [json_name = "telemetry_endpoint"];
+}
+
+message GetFleetPairingURLReq {}
+
+message GetFleetPairingURLResp {
+    string pairing_url = 1 [json_name = "pairing_url"];
+    string vin = 2 [json_name = "vin"];
+}
+
+// --- Service ---
+
+service SettingsService {
+    rpc GetSettings(GetSettingsReq) returns(GetSettingsResp) {
+        option (api.get) = "/api/v1/car/settings";
+    }
+    rpc UpdateSettings(UpdateSettingsReq) returns(UpdateSettingsResp) {
+        option (api.put) = "/api/v1/car/settings";
+    }
+    rpc ConfigureFleetTelemetry(ConfigureFleetTelemetryReq) returns(ConfigureFleetTelemetryResp) {
+        option (api.post) = "/api/v1/car/settings/fleet-telemetry/configure";
+    }
+    rpc GetFleetPairingURL(GetFleetPairingURLReq) returns(GetFleetPairingURLResp) {
+        option (api.get) = "/api/v1/car/fleet/pairing-url";
+    }
+}

@@ -1,0 +1,123 @@
+syntax = "proto3";
+
+package car;
+
+option go_package = "github.com/skytt/cyberecho/server/biz/model/car";
+
+import "api.proto";
+
+// --- Shared types ---
+
+message CarInfo {
+    int64  id = 1 [json_name = "id"];
+    int64  eid = 2 [json_name = "eid"];
+    string vin = 3 [json_name = "vin"];
+    string name = 4 [json_name = "name"];
+    string model = 5 [json_name = "model"];
+    string trim_badging = 6 [json_name = "trim_badging"];
+    string exterior_color = 7 [json_name = "exterior_color"];
+    string wheel_type = 8 [json_name = "wheel_type"];
+    double efficiency = 9 [json_name = "efficiency"];
+    string api_type = 10 [json_name = "api_type"];
+}
+
+// --- List ---
+
+message ListCarsReq {}
+
+message ListCarsResp {
+    repeated CarInfo cars = 1 [json_name = "cars"];
+    optional int64 active_car_id = 2 [json_name = "active_car_id"];
+}
+
+// --- Select ---
+
+message SelectCarReq {
+    int64 id = 1 [(api.path) = "id"];
+}
+
+message SelectCarResp {}
+
+// --- Summary ---
+
+message SummaryReq {}
+
+message SummaryResp {
+    // Car info
+    string vin = 1 [json_name = "vin"];
+    string name = 2 [json_name = "name"];
+    string model = 3 [json_name = "model"];
+    string trim_badging = 4 [json_name = "trim_badging"];
+    string marketing_name = 5 [json_name = "marketing_name"];
+    string exterior_color = 6 [json_name = "exterior_color"];
+    string wheel_type = 7 [json_name = "wheel_type"];
+    string spoiler_type = 8 [json_name = "spoiler_type"];
+    double efficiency = 9 [json_name = "efficiency"];
+
+    string state = 10 [json_name = "state"];
+
+    // Location
+    optional double latitude = 20 [json_name = "latitude"];
+    optional double longitude = 21 [json_name = "longitude"];
+
+    // Battery
+    optional int32  battery_level = 30 [json_name = "battery_level"];
+    optional double ideal_range_km = 32 [json_name = "ideal_range_km"];
+    optional double est_range_km = 33 [json_name = "est_range_km"];
+    optional double rated_range_km = 34 [json_name = "rated_range_km"];
+
+    // Charging
+    optional double charge_energy_added = 35 [json_name = "charge_energy_added"];
+    optional int32  charger_power = 36 [json_name = "charger_power"];
+    optional int32  charger_voltage = 37 [json_name = "charger_voltage"];
+    optional int32  charger_current = 38 [json_name = "charger_current"];
+    optional int32  charger_phases = 39 [json_name = "charger_phases"];
+
+    // Driving
+    optional int32  speed = 40 [json_name = "speed"];
+    optional int32  power = 41 [json_name = "power"];
+
+    // Vehicle
+    optional double odometer = 50 [json_name = "odometer"];
+
+    // Software
+    optional string version = 55 [json_name = "version"];
+
+    // Climate
+    optional double outside_temp = 60 [json_name = "outside_temp"];
+    optional double inside_temp = 61 [json_name = "inside_temp"];
+
+    // TPMS
+    optional double tpms_pressure_fl = 70 [json_name = "tpms_pressure_fl"];
+    optional double tpms_pressure_fr = 71 [json_name = "tpms_pressure_fr"];
+    optional double tpms_pressure_rl = 72 [json_name = "tpms_pressure_rl"];
+    optional double tpms_pressure_rr = 73 [json_name = "tpms_pressure_rr"];
+
+    optional string since = 80 [json_name = "since"];
+}
+
+// --- Sync ---
+
+message SyncCarsReq {}
+
+message SyncCarsResp {
+    repeated CarInfo cars = 1 [json_name = "cars"];
+    optional int64 active_car_id = 2 [json_name = "active_car_id"];
+}
+
+// --- Service ---
+
+service CarService {
+    rpc ListCars(ListCarsReq) returns(ListCarsResp) {
+        option (api.get) = "/api/v1/cars";
+    }
+    rpc SelectCar(SelectCarReq) returns(SelectCarResp) {
+        option (api.post) = "/api/v1/cars/select/:id";
+    }
+    rpc SyncCars(SyncCarsReq) returns(SyncCarsResp) {
+        option (api.post) = "/api/v1/cars/sync";
+    }
+    rpc Summary(SummaryReq) returns(SummaryResp) {
+        option (api.get) = "/api/v1/car/summary";
+    }
+}

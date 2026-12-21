@@ -1,0 +1,13 @@
+{
+  "name": "cyberecho-mp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CyberEcho Tesla Data Platform - WeChat Miniprogram",
+  "dependencies": {
+    "@antv/f2": "^5.14.0",
+    "@antv/f-wx": "^1.10.0"
+  },
+  "devDependencies": {
+    "miniprogram-api-typings": "^3.12.3"
+  }
+}

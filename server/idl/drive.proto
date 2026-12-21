@@ -1,0 +1,94 @@
+syntax = "proto3";
+
+package drive;
+
+option go_package = "github.com/skytt/cyberecho/server/biz/model/drive";
+
+import "api.proto";
+
+// --- Types ---
+
+message DriveInfo {
+    int64  id = 1 [json_name = "id"];
+    string start_date = 2 [json_name = "start_date"];
+    optional string end_date = 3 [json_name = "end_date"];
+    optional double distance = 4 [json_name = "distance"];
+    optional int32  duration_min = 5 [json_name = "duration_min"];
+    optional int32  speed_max = 6 [json_name = "speed_max"];
+    optional double start_rated_range_km = 7 [json_name = "start_rated_range_km"];
+    optional double end_rated_range_km = 8 [json_name = "end_rated_range_km"];
+    optional double start_km = 9 [json_name = "start_km"];
+    optional double end_km = 10 [json_name = "end_km"];
+    string start_address = 11 [json_name = "start_address"];
+    string end_address = 12 [json_name = "end_address"];
+    optional int32  start_battery_level = 13 [json_name = "start_battery_level"];
+    optional int32  end_battery_level = 14 [json_name = "end_battery_level"];
+    optional double outside_temp_avg = 15 [json_name = "outside_temp_avg"];
+    optional double inside_temp_avg = 16 [json_name = "inside_temp_avg"];
+    optional int32  power_max = 17 [json_name = "power_max"];
+    optional int32  power_min = 18 [json_name = "power_min"];
+    optional double energy_used_kwh = 19 [json_name = "energy_used_kwh"];
+}
+
+message PositionInfo {
+    int64  id = 1 [json_name = "id"];
+    string date = 2 [json_name = "date"];
+    double latitude = 3 [json_name = "latitude"];
+    double longitude = 4 [json_name = "longitude"];
+    optional int32  speed = 6 [json_name = "speed"];
+    optional int32  power = 7 [json_name = "power"];
+    optional int32  battery_level = 8 [json_name = "battery_level"];
+    optional double outside_temp = 9 [json_name = "outside_temp"];
+    optional double inside_temp = 10 [json_name = "inside_temp"];
+    optional double tpms_pressure_fl = 11 [json_name = "tpms_pressure_fl"];
+    optional double tpms_pressure_fr = 12 [json_name = "tpms_pressure_fr"];
+    optional double tpms_pressure_rl = 13 [json_name = "tpms_pressure_rl"];
+    optional double tpms_pressure_rr = 14 [json_name = "tpms_pressure_rr"];
+    optional double module_temp_max = 15 [json_name = "module_temp_max"];
+    optional double module_temp_min = 16 [json_name = "module_temp_min"];
+}
+
+// --- List ---
+
+message ListDrivesReq {
+    int32 page = 1 [(api.query) = "page"];
+    int32 page_size = 2 [(api.query) = "page_size"];
+}
+
+message ListDrivesResp {
+    repeated DriveInfo drives = 1 [json_name = "drives"];
+    int32 total = 2 [json_name = "total"];
+}
+
+// --- Detail ---
+
+message DriveDetailReq {
+    int64 id = 1 [(api.path) = "id"];
+}
+
+message DriveDetailResp {
+    DriveInfo drive = 1 [json_name = "drive"];
+    repeated PositionInfo positions = 2 [json_name = "positions"];
+}
+
+// --- GPX (response is raw XML, proto only defines request) ---
+
+message DriveGPXReq {
+    int64 id = 1 [(api.path) = "id"];
+}
+
+message DriveGPXResp {}
+
+// --- Service ---
+
+service DriveService {
+    rpc ListDrives(ListDrivesReq) returns(ListDrivesResp) {
+        option (api.get) = "/api/v1/car/drives";
+    }
+    rpc DriveDetail(DriveDetailReq) returns(DriveDetailResp) {
+        option (api.get) = "/api/v1/car/drives/:id";
+    }
+    rpc DriveGPX(DriveGPXReq) returns(DriveGPXResp) {
+        option (api.get) = "/api/v1/car/drives/:id/gpx";
+    }
+}

@@ -1,0 +1,121 @@
+<view class="container">
+  <view wx:if="{{loading}}" class="empty-state">
+    <text>加载中...</text>
+  </view>
+
+  <block wx:else>
+    <!-- Unbound Guide -->
+    <view wx:if="{{!teslaBound}}" class="bind-guide">
+      <view class="hero">
+        <text class="hero-title">连接你的 Tesla</text>
+        <text class="hero-desc">绑定 Tesla 账号后，即可查看车辆实时状态、行程记录、充电数据等</text>
+      </view>
+      <button class="btn-primary btn-full" bindtap="onTeslaBind">绑定 Tesla 账号</button>
+    </view>
+
+    <block wx:else>
+      <!-- Car Info Header -->
+      <view class="car-header" wx:if="{{hasCar}}" bindtap="onCarSwitchTap">
+        <view class="car-meta">
+          <text class="car-name">{{carName || '我的 Tesla'}}</text>
+          <text class="car-desc">Model {{carModel}}</text>
+        </view>
+        <view class="car-switch">切换 ></view>
+      </view>
+
+      <!-- No cars after binding -->
+      <view wx:if="{{!hasCar}}" class="empty-state" style="padding: 60rpx 0;">
+        <text>Tesla 账号下暂无车辆</text>
+        <text style="font-size: 22rpx; margin-top: 8rpx;">请确认 Tesla 账号中已添加车辆</text>
+      </view>
+
+      <!-- 车辆设置 -->
+      <view class="section-header" wx:if="{{hasCar}}">
+        <text class="section-title">车辆设置</text>
+      </view>
+      <view class="menu-card" wx:if="{{hasCar}}">
+        <view class="settings-row" bindtap="onCostTap">
+          <view class="s-text">
+            <text class="s-label">默认电价</text>
+            <text class="s-hint">用于自动计算充电费用</text>
+          </view>
+          <view class="s-value-row">
+            <text class="s-value">{{defaultCostPerKWh ? defaultCostPerKWh + ' 元/kWh' : '未设置'}}</text>
+            <text class="s-arrow">></text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 数据采集 -->
+      <view class="section-header" wx:if="{{hasCar}}">
+        <text class="section-title">数据采集</text>
+      </view>
+      <view class="menu-card" wx:if="{{hasCar}}">
+        <view class="settings-row" bindtap="onFleetPairing">
+          <view class="s-text">
+            <text class="s-label">实时数据通道</text>
+            <text class="s-hint">开启后车辆将主动推送数据，获取更精准的行驶和充电记录</text>
+          </view>
+          <view wx:if="{{useFleetTelemetry}}" class="badge badge-online">已开启</view>
+          <view wx:else class="s-value-row">
+            <text class="s-value">去配置</text>
+            <text class="s-arrow">></text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 账号 -->
+      <view class="section-header">
+        <text class="section-title">账号</text>
+      </view>
+      <view class="menu-card">
+        <view class="settings-row" bindtap="onTeslaBind">
+          <view class="s-text">
+            <text class="s-label">Tesla 账号</text>
+          </view>
+          <view class="s-value-row">
+            <text class="s-value">{{hasCar ? '重新绑定' : '去绑定'}}</text>
+            <text class="s-arrow">></text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 帮助与反馈 -->
+      <view class="section-header">
+        <text class="section-title">帮助与反馈</text>
+      </view>
+      <view class="menu-card">
+        <button class="settings-row btn-reset" open-type="contact">
+          <view class="s-text">
+            <text class="s-label">联系客服</text>
+            <text class="s-hint">与我们进行消息对话</text>
+          </view>
+          <view class="s-value-row">
+            <text class="s-arrow">></text>
+          </view>
+        </button>
+        <button class="settings-row btn-reset" open-type="feedback">
+          <view class="s-text">
+            <text class="s-label">反馈问题</text>
+            <text class="s-hint">提交截图和日志，帮助我们更快定位</text>
+          </view>
+          <view class="s-value-row">
+            <text class="s-arrow">></text>
+          </view>
+        </button>
+      </view>
+    </block>
+  </block>
+
+  <!-- Cost Dialog -->
+  <input-dialog
+    visible="{{showCostDialog}}"
+    title="设置默认电价"
+    placeholder="输入电价"
+    suffix="元/kWh"
+    hint="清空后将不再自动计算充电费用"
+    value="{{costInputVal}}"
+    bind:cancel="onCostCancel"
+    bind:confirm="onCostConfirm"
+  />
+</view>

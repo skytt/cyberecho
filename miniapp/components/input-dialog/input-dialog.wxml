@@ -1,0 +1,23 @@
+<view class="dialog-mask" wx:if="{{visible}}" bindtap="onMaskTap">
+  <view class="dialog-box" catchtap="noop">
+    <text class="dialog-title">{{title}}</text>
+    <view class="dialog-input-wrap">
+      <text wx:if="{{prefix}}" class="dialog-prefix">{{prefix}}</text>
+      <input
+        class="dialog-input"
+        type="digit"
+        placeholder="{{placeholder}}"
+        value="{{inputVal}}"
+        focus="{{visible}}"
+        bindinput="onInput"
+        bindconfirm="onConfirm"
+      />
+      <text wx:if="{{suffix}}" class="dialog-unit">{{suffix}}</text>
+    </view>
+    <text wx:if="{{hint}}" class="dialog-hint">{{hint}}</text>
+    <view class="dialog-actions">
+      <view class="dialog-btn cancel" bindtap="onCancel">{{cancelText}}</view>
+      <view class="dialog-btn confirm" bindtap="onConfirm">{{confirmText}}</view>
+    </view>
+  </view>
+</view>

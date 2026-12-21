@@ -1,0 +1,101 @@
+<view class="container">
+
+  <!-- Step 1: Select Region -->
+  <view wx:if="{{step === 'region'}}" class="step-wrap">
+    <view class="hero">
+      <text class="hero-title">绑定 Tesla 车辆</text>
+      <text class="hero-desc">授权后即可查看车辆状态、行程和充电数据</text>
+    </view>
+
+    <!-- Security notice -->
+    <view class="card security-card">
+      <view class="card-title">关于授权安全</view>
+      <view class="security-list">
+        <view class="security-item">
+          <text class="security-icon">🔐</text>
+          <view class="security-text">
+            <text class="security-main">你将在 Tesla 官方页面登录</text>
+            <text class="security-sub">我们不会获取或存储你的 Tesla 账号密码</text>
+          </view>
+        </view>
+        <view class="security-item">
+          <text class="security-icon">🛡</text>
+          <view class="security-text">
+            <text class="security-main">仅读取车辆数据</text>
+            <text class="security-sub">不会远程控制你的车辆，也不会修改任何车辆设置</text>
+          </view>
+        </view>
+        <view class="security-item">
+          <text class="security-icon">🔗</text>
+          <view class="security-text">
+            <text class="security-main">使用 Tesla 官方 OAuth 授权</text>
+            <text class="security-sub">与第三方应用接入 Tesla 的标准方式一致，你可以随时在 Tesla 账户中撤销</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">选择服务器区域</view>
+      <view class="region-list">
+        <view class="region-item {{region === 'cn' ? 'active' : ''}}" bindtap="onSelectRegion" data-region="cn">
+          <text class="region-name">中国区</text>
+          <text class="region-desc">中国大陆车辆</text>
+        </view>
+        <view class="region-item disabled">
+          <view class="region-header">
+            <text class="region-name">全球区</text>
+            <text class="region-tag">敬请期待</text>
+          </view>
+          <text class="region-desc">海外车辆</text>
+        </view>
+      </view>
+    </view>
+
+    <button class="btn-primary btn-full" bindtap="onStartBind" disabled="{{!region || creating}}">
+      {{creating ? '准备中...' : '开始授权'}}
+    </button>
+  </view>
+
+  <!-- Step 2: Show auth URL -->
+  <view wx:elif="{{step === 'auth'}}" class="step-wrap">
+    <view class="hero">
+      <text class="hero-title">完成 Tesla 授权</text>
+      <text class="hero-desc">请复制下方链接，在手机浏览器中打开并完成 Tesla 账号登录</text>
+    </view>
+
+    <view class="card">
+      <view class="card-title">授权链接</view>
+      <view class="url-box">
+        <text class="url-text" selectable>{{bindURL}}</text>
+      </view>
+      <button class="btn-secondary btn-full" bindtap="onCopyURL" style="margin-top: 24rpx;">复制链接</button>
+    </view>
+
+    <view class="security-reminder">
+      <text>该链接将跳转到 Tesla 官方登录页面，请放心使用</text>
+    </view>
+
+    <view class="action-group">
+      <button class="btn-primary btn-full" bindtap="onCheckBind" disabled="{{checking}}">
+        {{checking ? '检查中...' : '我已完成授权'}}
+      </button>
+      <button class="btn-text" open-type="contact">绑定遇到问题？联系客服</button>
+    </view>
+  </view>
+
+  <!-- Step 3: Error -->
+  <view wx:elif="{{step === 'error'}}" class="step-wrap">
+    <view class="hero">
+      <text class="hero-icon error">!</text>
+      <text class="hero-title">绑定失败</text>
+      <text class="hero-desc">{{errorMessage}}</text>
+    </view>
+
+    <view class="action-group">
+      <button class="btn-primary btn-full" bindtap="onRetry">重试</button>
+      <button class="btn-text" open-type="contact">联系客服</button>
+    </view>
+  </view>
+
+</view>

@@ -1,0 +1,154 @@
+<view class="container">
+  <!-- Unbound guide -->
+  <view wx:if="{{!teslaBound}}" class="bind-guide">
+    <view class="hero">
+      <text class="hero-title">充电与电池</text>
+      <text class="hero-desc">绑定 Tesla 账号后，自动追踪每次充电记录与电池健康状态</text>
+    </view>
+    <button class="btn-primary btn-full" bindtap="onGoBind">绑定 Tesla 账号</button>
+  </view>
+
+  <block wx:else>
+  <!-- Battery Health -->
+  <view class="stats-section" wx:if="{{battery}}">
+    <view class="section-header">
+      <text class="section-title">电池健康</text>
+    </view>
+    <view class="card">
+      <view class="battery-health-row">
+        <!-- Left: Gauge circle -->
+        <view class="gauge-circle" style="border-color: {{battery.gaugeColor}}">
+          <text class="gauge-pct" style="color: {{battery.gaugeColor}}">{{battery.healthPct}}</text>
+          <text class="gauge-label">健康度</text>
+        </view>
+        <!-- Right: Capacity & Range mini cards -->
+        <view class="health-cards">
+          <view class="health-mini-card">
+            <text class="h-title">容量</text>
+            <view class="h-row"><text class="h-key">初始</text><text class="h-val">{{battery.originalCapacity}}</text></view>
+            <view class="h-row"><text class="h-key">当前</text><text class="h-val">{{battery.currentCapacity}}</text></view>
+            <view class="h-row h-loss"><text class="h-key">衰减</text><text class="h-val">{{battery.capacityLoss}}</text></view>
+            <view class="h-row h-loss"><text class="h-key">比例</text><text class="h-val">{{battery.capacityLossPct}}</text></view>
+          </view>
+          <view class="health-mini-card">
+            <text class="h-title">续航</text>
+            <view class="h-row"><text class="h-key">初始</text><text class="h-val">{{battery.originalRange}}</text></view>
+            <view class="h-row"><text class="h-key">当前</text><text class="h-val">{{battery.currentRange}}</text></view>
+            <view class="h-row h-loss"><text class="h-key">衰减</text><text class="h-val">{{battery.rangeLoss}}</text></view>
+            <view class="h-row h-loss"><text class="h-key">比例</text><text class="h-val">{{battery.rangeLossPct}}</text></view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+  <view class="divider" wx:if="{{battery}}"></view>
+
+  <!-- Charge Stats -->
+  <view class="stats-section">
+    <view class="section-header">
+      <text class="section-title">充电统计</text>
+      <picker mode="selector" range="{{rangeLabels}}" value="{{rangeIndex}}" bindchange="onRangeChange">
+        <view class="range-picker">
+          <text>{{rangeLabels[rangeIndex]}}</text>
+          <text class="picker-arrow">▾</text>
+        </view>
+      </picker>
+    </view>
+    <view class="card" wx:if="{{stats}}">
+      <!-- Top row: 3 stats -->
+      <view class="stats-grid stats-grid-3" style="gap: 20rpx; margin-bottom: 24rpx;">
+        <view class="stat-cell">
+          <text class="stat-value" style="font-size: 40rpx;">{{stats.chargeCount}}</text>
+          <text class="stat-label">充电次数</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-value" style="font-size: 40rpx;">{{stats.totalEnergy}}<text class="stat-unit"> {{stats.totalEnergyUnit}}</text></text>
+          <text class="stat-label">总充电量</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-value accent" style="font-size: 40rpx;">{{stats.totalCost}}</text>
+          <text class="stat-label">总费用</text>
+        </view>
+      </view>
+      <!-- AC/DC breakdown -->
+      <view class="acdc-row" wx:if="{{stats.chargeCount !== '0'}}">
+        <view class="acdc-block">
+          <view class="acdc-header">
+            <text class="badge badge-ac">慢充</text>
+            <text class="acdc-count">{{stats.acCount}} 次</text>
+          </view>
+          <text class="acdc-detail">{{stats.acEnergy}} · {{stats.acDuration}}</text>
+        </view>
+        <view class="acdc-block">
+          <view class="acdc-header">
+            <text class="badge badge-dc">快充</text>
+            <text class="acdc-count">{{stats.dcCount}} 次</text>
+          </view>
+          <text class="acdc-detail">{{stats.dcEnergy}} · {{stats.dcDuration}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="stats-placeholder" wx:elif="{{statsLoading}}">
+      <text>加载中...</text>
+    </view>
+  </view>
+  <view class="divider"></view>
+
+  <!-- Charge List -->
+  <block wx:if="{{months.length > 0}}">
+    <view class="timeline">
+      <view wx:for="{{months}}" wx:key="monthKey" class="month-group">
+        <!-- Month header (sticky within this group) -->
+        <view class="month-header">{{item.monthLabel}}</view>
+
+        <view wx:for="{{item.days}}" wx:for-item="day" wx:key="dateKey" class="date-group">
+          <!-- Left: Date column (sticky within date-group) -->
+          <view class="tl-date-col">
+            <text class="tl-date">{{day.dateLabel}}</text>
+            <text class="tl-weekday">{{day.weekdayLabel}}</text>
+          </view>
+
+          <!-- Right: Cards -->
+          <view class="cards-col">
+            <view wx:for="{{day.items}}" wx:for-item="charge" wx:key="id" class="tl-item">
+              <view
+                class="tl-card"
+                data-id="{{charge.id}}"
+                bindtap="onChargeTap"
+              >
+                <view class="charge-header">
+                  <text class="charge-addr">{{charge.address || '未知地点'}}</text>
+                  <text
+                    wx:if="{{charge.charge_type}}"
+                    class="badge {{charge.charge_type === 'DC' ? 'badge-dc' : 'badge-ac'}}"
+                  >{{charge.charge_type === 'DC' ? '快充' : '慢充'}}</text>
+                </view>
+
+                <view class="charge-time-row">
+                  <text class="charge-time">{{charge.displayStartTime}}</text>
+                  <text class="charge-time-sep">—</text>
+                  <text class="charge-time">{{charge.displayEndTime}}</text>
+                  <text class="charge-duration">{{charge.displayDuration}}</text>
+                </view>
+
+                <view class="tl-meta">
+                  <view class="meta-tag">{{charge.displayEnergy}}</view>
+                  <view class="meta-tag">{{charge.displayBatteryChange}}</view>
+                  <view class="meta-tag" wx:if="{{charge.displayCost !== '--'}}">{{charge.displayCost}}</view>
+                  <view class="meta-tag" wx:if="{{charge.displayEfficiency !== '--'}}">效率 {{charge.displayEfficiency}}</view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="load-more" wx:if="{{loading}}">加载中...</view>
+    <view class="load-more" wx:elif="{{!hasMore && months.length > 0}}">— 没有更多了 —</view>
+  </block>
+  <view class="empty-state" wx:else>
+    <text wx:if="{{loading}}">加载中...</text>
+    <text wx:else>暂无充电记录</text>
+  </view>
+  </block>
+</view>

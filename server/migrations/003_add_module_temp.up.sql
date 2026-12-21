@@ -1,0 +1,5 @@
+ALTER TABLE positions ADD COLUMN module_temp_max DOUBLE PRECISION;
+ALTER TABLE positions ADD COLUMN module_temp_min DOUBLE PRECISION;
+
+ALTER TABLE charges ADD COLUMN module_temp_max DOUBLE PRECISION;
+ALTER TABLE charges ADD COLUMN module_temp_min DOUBLE PRECISION;

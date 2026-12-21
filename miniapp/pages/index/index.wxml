@@ -1,0 +1,180 @@
+<view class="container">
+  <!-- Loading -->
+  <view wx:if="{{loading && !summary}}" class="empty-state">
+    <text>加载中...</text>
+  </view>
+
+  <!-- Unbound guide -->
+  <view wx:elif="{{!teslaBound && !loading}}" class="bind-guide">
+    <view class="hero">
+      <text class="hero-title">欢迎使用CyberEcho</text>
+      <text class="hero-desc">绑定 Tesla 账号后，即可查看车辆实时状态、行程记录、充电数据等</text>
+    </view>
+    <button class="btn-primary btn-full" bindtap="onGoBind">绑定 Tesla 账号</button>
+  </view>
+
+  <!-- No data (bound but API failed) -->
+  <view wx:elif="{{!summary && !loading}}" class="empty-state">
+    <text>暂无数据</text>
+    <button class="btn-primary" bindtap="onRetry" style="margin-top: 32rpx;">重试</button>
+  </view>
+
+  <!-- Dashboard -->
+  <block wx:elif="{{summary}}">
+    <!-- Car header -->
+    <view class="home-header">
+      <view class="car-info-block">
+        <text class="car-name">{{summary.name || '我的特斯拉'}}</text>
+        <text class="car-model" wx:if="{{summary.marketing_name}}">{{summary.marketing_name}}</text>
+        <text class="car-ver" wx:if="{{formatted.version !== '--'}}">{{formatted.version}}</text>
+      </view>
+      <view class="state-badge state-{{summary.state}}">{{formatted.state_label}}</view>
+    </view>
+
+    <!-- Since -->
+    <view wx:if="{{formatted.since !== '--'}}" class="since-row">
+      <text class="since-label">当前状态已持续</text>
+      <text class="since-value">{{formatted.since}}</text>
+    </view>
+
+    <!-- Battery card -->
+    <view class="card">
+      <view class="battery-top">
+        <view class="battery-pct-wrap">
+          <text class="battery-pct">{{formatted.battery_level != null ? summary.battery_level : '--'}}</text>
+          <text class="battery-pct-unit">%</text>
+        </view>
+        <text class="battery-range">额定续航 <text class="range-val">{{formatted.rated_range_km}}</text></text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{summary.battery_level || 0}}%;"></view>
+      </view>
+      <view class="battery-since" wx:if="{{chargeStats != null}}">
+        <text class="bs-label">距上次充电</text>
+        <text class="bs-label">·</text>
+        <text class="bs-val">{{chargeStats.kmSinceLast}}<text class="stat-unit"> km</text></text>
+        <text class="bs-label">·</text>
+        <text class="bs-val">{{chargeStats.consumptionSinceLast}}<text class="stat-unit"> Wh/km</text></text>
+      </view>
+    </view>
+
+    <!-- Charging info -->
+    <view class="card" wx:if="{{summary.charging}}">
+      <view class="card-title">充电中</view>
+      <view class="charging-row">
+        <view class="charging-mini">
+          <text class="c-val">{{formatted.charger_power}}</text>
+          <text class="c-lbl">功率</text>
+        </view>
+        <view class="charging-mini">
+          <text class="c-val">{{formatted.charge_energy_added}}</text>
+          <text class="c-lbl">已充电量</text>
+        </view>
+      </view>
+      <view class="charging-row">
+        <view class="charging-mini">
+          <text class="c-val">{{formatted.charger_voltage}}</text>
+          <text class="c-lbl">电压</text>
+        </view>
+        <view class="charging-mini">
+          <text class="c-val">{{formatted.charger_current}}</text>
+          <text class="c-lbl">电流</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Today Stats (3x3 grid) -->
+    <view wx:if="{{today}}" class="card">
+      <view class="card-title">今日行程</view>
+      <view class="stats-grid stats-grid-3" style="gap: 20rpx;">
+        <view class="stat-cell">
+          <text class="stat-value">{{today.drive_count}}</text>
+          <text class="stat-label">行程次数</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-value">{{today.distance}}<text class="stat-unit"> {{today.distanceUnit}}</text></text>
+          <text class="stat-label">行驶里程</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-value">{{today.durationPart1}}<text class="stat-unit"> {{today.durationUnit1}}</text>
+            <block wx:if="{{today.durationPart2}}"> {{today.durationPart2}}<text class="stat-unit"> {{today.durationUnit2}}</text></block>
+          </text>
+          <text class="stat-label">行驶时长</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-value">{{today.energy}}<text class="stat-unit"> {{today.energyUnit}}</text></text>
+          <text class="stat-label">耗电量</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-value accent">{{today.consumption}}<text class="stat-unit"> {{today.consumptionUnit}}</text></text>
+          <text class="stat-label">能耗</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-value">{{today.peak_power}}<text class="stat-unit"> {{today.peakPowerUnit}}</text></text>
+          <text class="stat-label">峰值功率</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{today && today.charge_count}}" class="card">
+      <view class="card-title">今日充电</view>
+      <view class="stats-grid stats-grid-2" style="gap: 20rpx;">
+        <view class="stat-cell">
+          <text class="stat-value">{{today.charge_count}}</text>
+          <text class="stat-label">充电次数</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-value">{{today.charge_energy}}<text class="stat-unit"> {{today.chargeEnergyUnit}}</text></text>
+          <text class="stat-label">充电量</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Temperature + Tire Pressure (side by side) -->
+    <view class="side-by-side">
+      <view class="card" style="margin-bottom: 0;">
+        <view class="card-title" style="margin-bottom: 20rpx;">温度</view>
+        <view class="stats-grid stats-grid-1" style="gap: 32rpx;">
+          <view class="stat-cell">
+            <text class="stat-value temp-val">{{formatted.inside_temp}}</text>
+            <text class="stat-label">车内</text>
+          </view>
+          <view class="stat-cell">
+            <text class="stat-value temp-val">{{formatted.outside_temp}}</text>
+            <text class="stat-label">车外</text>
+          </view>
+        </view>
+      </view>
+      <view class="card" style="margin-bottom: 0;">
+        <view class="card-title" style="margin-bottom: 16rpx;">胎压·bar</view>
+        <view class="tire-grid compact" style="margin-top: 0;">
+          <view class="tire-item compact">
+            <text class="tire-value compact">{{formatted.tpms_fl}}</text>
+            <text class="tire-label compact">左前</text>
+          </view>
+          <view class="tire-item compact">
+            <text class="tire-value compact">{{formatted.tpms_fr}}</text>
+            <text class="tire-label compact">右前</text>
+          </view>
+          <view class="tire-item compact">
+            <text class="tire-value compact">{{formatted.tpms_rl}}</text>
+            <text class="tire-label compact">左后</text>
+          </view>
+          <view class="tire-item compact">
+            <text class="tire-value compact">{{formatted.tpms_rr}}</text>
+            <text class="tire-label compact">右后</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Odometer -->
+    <view class="card">
+      <view class="card-title">里程表</view>
+      <view class="odometer-row">
+        <text class="odometer-value">{{formatted.odometer}}</text>
+        <text class="odometer-unit">km</text>
+      </view>
+    </view>
+  </block>
+</view>

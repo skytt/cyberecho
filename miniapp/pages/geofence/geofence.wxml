@@ -1,0 +1,71 @@
+<view class="container">
+  <block wx:if="{{loading}}">
+    <view class="empty-state">
+      <text>加载中...</text>
+    </view>
+  </block>
+  <block wx:elif="{{error}}">
+    <view class="empty-state">
+      <text>{{error}}</text>
+    </view>
+  </block>
+  <block wx:else>
+    <view class="card">
+      <view class="card-header">
+        <text class="card-title">地理围栏列表</text>
+        <button class="btn-add" bindtap="onAddTap">+ 添加</button>
+      </view>
+
+      <block wx:if="{{geofences.length === 0}}">
+        <view class="empty-state">
+          <text>暂无地理围栏</text>
+        </view>
+      </block>
+      <block wx:else>
+        <view
+          wx:for="{{geofences}}"
+          wx:key="id"
+          class="geofence-item"
+        >
+          <view class="geofence-info">
+            <text class="geofence-name">{{item.name}}</text>
+            <text class="geofence-detail">半径: {{item.radius}} m</text>
+            <text class="geofence-detail">计费: {{item.billing_type}} / {{item.cost_display}}</text>
+          </view>
+          <view class="geofence-actions">
+            <view class="btn-delete" data-id="{{item.id}}" bindtap="onDelete">删除</view>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <!-- Add form modal -->
+    <view wx:if="{{showAddForm}}" class="modal-mask" bindtap="onAddCancel">
+      <view class="modal-content" catchtap="">
+        <view class="modal-title">新建地理围栏</view>
+        <view class="form-row">
+          <text class="form-label">名称</text>
+          <input class="form-input" placeholder="围栏名称" value="{{form.name}}" data-field="name" bindinput="onAddFormInput" />
+        </view>
+        <view class="form-row">
+          <text class="form-label">半径 (m)</text>
+          <input type="digit" class="form-input" placeholder="半径" value="{{form.radius}}" data-field="radius" bindinput="onAddFormInput" />
+        </view>
+        <view class="form-row">
+          <text class="form-label">计费方式</text>
+          <picker mode="selector" range="{{billingTypes}}" range-key="label" value="{{form.billing_type_index}}" bindchange="onBillingTypeChange">
+            <view class="form-picker">{{billingTypes[form.billing_type_index].label}}</view>
+          </picker>
+        </view>
+        <view class="form-row">
+          <text class="form-label">单价</text>
+          <input type="digit" class="form-input" placeholder="单价" value="{{form.cost_per_unit}}" data-field="cost_per_unit" bindinput="onAddFormInput" />
+        </view>
+        <view class="modal-actions">
+          <button class="btn-secondary" bindtap="onAddCancel">取消</button>
+          <button class="btn-primary" bindtap="onAddSubmit">保存</button>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

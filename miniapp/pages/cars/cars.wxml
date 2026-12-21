@@ -1,0 +1,47 @@
+<view class="container">
+  <view wx:if="{{loading && !cars.length}}" class="empty-state">
+    <text>加载中...</text>
+  </view>
+
+  <view wx:elif="{{!teslaBound && !cars.length}}" class="empty-state">
+    <text>暂无车辆</text>
+    <text style="font-size: 22rpx; margin-top: 8rpx;">请先绑定 Tesla 账号</text>
+    <button class="btn-primary" bindtap="onGoBind" style="margin-top: 32rpx;">去绑定</button>
+  </view>
+
+  <view wx:elif="{{teslaBound && !cars.length}}" class="empty-state">
+    <text>暂无车辆</text>
+    <text style="font-size: 22rpx; margin-top: 8rpx;">你的 Tesla 账号下未发现车辆</text>
+    <button class="btn-primary" bindtap="onSyncCars" disabled="{{syncing}}" style="margin-top: 32rpx;">
+      {{syncing ? '同步中...' : '与 Tesla 同步车辆'}}
+    </button>
+  </view>
+
+  <block wx:else>
+    <!-- Sync button -->
+    <view class="sync-bar">
+      <text class="sync-hint">共 {{cars.length}} 辆车</text>
+      <view class="sync-btn" bindtap="onSyncCars">
+        <text>{{syncing ? '同步中...' : '与 Tesla 同步'}}</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <view
+        wx:for="{{cars}}"
+        wx:key="id"
+        class="car-item {{activeId === item.id ? 'car-item-active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSelectCar"
+      >
+        <view class="car-info">
+          <text class="car-name">{{item.name || item.vin}}</text>
+          <text class="car-model">Model {{item.model}}</text>
+          <text class="car-detail">车架号: {{item.vin}}</text>
+          <text class="car-detail">外观: {{item.exterior_color || '--'}}</text>
+        </view>
+        <view wx:if="{{activeId === item.id}}" class="car-check">✓</view>
+      </view>
+    </view>
+  </block>
+</view>

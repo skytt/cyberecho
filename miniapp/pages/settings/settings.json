@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "设置",
+  "usingComponents": {
+    "input-dialog": "/components/input-dialog/input-dialog"
+  }
+}

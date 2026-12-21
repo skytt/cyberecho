@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+package stats;
+
+option go_package = "github.com/skytt/cyberecho/server/biz/model/stats";
+
+import "api.proto";
+
+// --- Battery Health ---
+
+message BatteryHealthReq {}
+
+message BatteryHealthPoint {
+    string date = 1 [json_name = "date"];
+    double odometer = 2 [json_name = "odometer"];
+    double estimated_kwh = 3 [json_name = "estimated_kwh"];
+}
+
+message BatteryHealthResp {
+    repeated BatteryHealthPoint points = 1 [json_name = "points"];
+}
+
+// --- Efficiency ---
+
+message EfficiencyReq {}
+
+message EfficiencyResp {
+    double wh_per_km = 1 [json_name = "wh_per_km"];
+}
+
+// --- Mileage ---
+
+message MileageReq {}
+
+message MileageMonth {
+    string month = 1 [json_name = "month"];
+    double km = 2 [json_name = "km"];
+}
+
+message MileageResp {
+    repeated MileageMonth months = 1 [json_name = "months"];
+}
+
+// --- Overview ---
+
+message OverviewReq {}
+
+message OverviewResp {
+    int32  total_drives = 1 [json_name = "total_drives"];
+    double total_distance = 2 [json_name = "total_distance"];
+    int32  total_charges = 3 [json_name = "total_charges"];
+    double total_energy = 4 [json_name = "total_energy"];
+    double current_odometer = 5 [json_name = "current_odometer"];
+    int32  days_since_first = 6 [json_name = "days_since_first"];
+}
+
+// --- Charge Stats ---
+
+message ChargeStatsReq {
+    string from = 1 [(api.query) = "from"];
+    string to = 2 [(api.query) = "to"];
+    string tz = 3 [(api.query) = "tz"];
+}
+
+message ChargeStatsResp {}
+
+// --- Drive Stats ---
+
+message DriveStatsReq {
+    string from = 1 [(api.query) = "from"];
+    string to = 2 [(api.query) = "to"];
+    string tz = 3 [(api.query) = "tz"];
+    string mode = 4 [(api.query) = "mode"];
+}
+
+message DriveStatsResp {}
+
+// --- Service ---
+
+service StatsService {
+    rpc BatteryHealth(BatteryHealthReq) returns(BatteryHealthResp) {
+        option (api.get) = "/api/v1/car/stats/battery";
+    }
+    rpc ChargeStats(ChargeStatsReq) returns(ChargeStatsResp) {
+        option (api.get) = "/api/v1/car/stats/charges";
+    }
+    rpc DriveStats(DriveStatsReq) returns(DriveStatsResp) {
+        option (api.get) = "/api/v1/car/stats/drives";
+    }
+    rpc Efficiency(EfficiencyReq) returns(EfficiencyResp) {
+        option (api.get) = "/api/v1/car/stats/efficiency";
+    }
+    rpc Mileage(MileageReq) returns(MileageResp) {
+        option (api.get) = "/api/v1/car/stats/mileage";
+    }
+    rpc Overview(OverviewReq) returns(OverviewResp) {
+        option (api.get) = "/api/v1/car/stats/overview";
+    }
+}

@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package geofence;
+
+option go_package = "github.com/skytt/cyberecho/server/biz/model/geofence";
+
+import "api.proto";
+
+// --- Shared ---
+
+message GeofenceInfo {
+    int64  id = 1 [json_name = "id"];
+    string name = 2 [json_name = "name"];
+    double latitude = 3 [json_name = "latitude"];
+    double longitude = 4 [json_name = "longitude"];
+    int32  radius = 5 [json_name = "radius"];
+    optional string billing_type = 6 [json_name = "billing_type"];
+    optional double cost_per_unit = 7 [json_name = "cost_per_unit"];
+    optional double session_fee = 8 [json_name = "session_fee"];
+}
+
+// --- List ---
+
+message ListGeofencesReq {}
+
+message ListGeofencesResp {
+    repeated GeofenceInfo geofences = 1 [json_name = "geofences"];
+}
+
+// --- Create ---
+
+message CreateGeofenceReq {
+    string name = 1 [(api.body) = "name"];
+    double latitude = 2 [(api.body) = "latitude"];
+    double longitude = 3 [(api.body) = "longitude"];
+    int32  radius = 4 [(api.body) = "radius"];
+    optional string billing_type = 5 [(api.body) = "billing_type"];
+    optional double cost_per_unit = 6 [(api.body) = "cost_per_unit"];
+    optional double session_fee = 7 [(api.body) = "session_fee"];
+}
+
+message CreateGeofenceResp {
+    GeofenceInfo geofence = 1 [json_name = "geofence"];
+}
+
+// --- Update ---
+
+message UpdateGeofenceReq {
+    int64  id = 1 [(api.path) = "id"];
+    string name = 2 [(api.body) = "name"];
+    double latitude = 3 [(api.body) = "latitude"];
+    double longitude = 4 [(api.body) = "longitude"];
+    int32  radius = 5 [(api.body) = "radius"];
+    optional string billing_type = 6 [(api.body) = "billing_type"];
+    optional double cost_per_unit = 7 [(api.body) = "cost_per_unit"];
+    optional double session_fee = 8 [(api.body) = "session_fee"];
+}
+
+message UpdateGeofenceResp {
+    GeofenceInfo geofence = 1 [json_name = "geofence"];
+}
+
+// --- Delete ---
+
+message DeleteGeofenceReq {
+    int64 id = 1 [(api.path) = "id"];
+}
+
+message DeleteGeofenceResp {}
+
+// --- Service ---
+
+service GeofenceService {
+    rpc ListGeofences(ListGeofencesReq) returns(ListGeofencesResp) {
+        option (api.get) = "/api/v1/geofences";
+    }
+    rpc CreateGeofence(CreateGeofenceReq) returns(CreateGeofenceResp) {
+        option (api.post) = "/api/v1/geofences";
+    }
+    rpc UpdateGeofence(UpdateGeofenceReq) returns(UpdateGeofenceResp) {
+        option (api.put) = "/api/v1/geofences/:id";
+    }
+    rpc DeleteGeofence(DeleteGeofenceReq) returns(DeleteGeofenceResp) {
+        option (api.delete) = "/api/v1/geofences/:id";
+    }
+}

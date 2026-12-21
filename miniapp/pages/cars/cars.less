@@ -1,0 +1,71 @@
+@import '../../app.less';
+
+// ─── Car list ─────────────────────────────────────────────────────────────────
+.car-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 28rpx 0;
+  border-bottom: 1rpx solid @color-border;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.car-item-active {
+  background: @color-accent-dim;
+  margin: 0 -36rpx;
+  padding-left: 36rpx;
+  padding-right: 36rpx;
+  border-radius: @radius-md;
+  border-bottom: none;
+}
+
+.car-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.car-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: @color-text;
+}
+
+.car-model {
+  font-size: 26rpx;
+  color: @color-text-2;
+}
+
+.car-detail {
+  font-size: 22rpx;
+  color: @color-text-3;
+  font-family: monospace;
+}
+
+.car-check {
+  font-size: 32rpx;
+  color: @color-accent;
+  font-weight: 700;
+}
+
+// ─── Sync Bar ────────────────────────────────────────────────────────────────
+.sync-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12rpx 0 24rpx;
+}
+
+.sync-hint {
+  font-size: 24rpx;
+  color: @color-text-3;
+}
+
+.sync-btn {
+  font-size: 24rpx;
+  color: @color-accent;
+  letter-spacing: 1rpx;
+}

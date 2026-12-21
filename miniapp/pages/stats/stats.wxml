@@ -1,0 +1,67 @@
+<view class="container">
+  <block wx:if="{{loading}}">
+    <view class="empty-state">
+      <text>加载中...</text>
+    </view>
+  </block>
+  <block wx:elif="{{error}}">
+    <view class="empty-state">
+      <text>{{error}}</text>
+    </view>
+  </block>
+  <block wx:else>
+    <!-- Overview -->
+    <view class="card">
+      <view class="card-title">概览</view>
+      <view class="list-item">
+        <text class="label">总行程</text>
+        <text>{{overview.total_drives}}</text>
+      </view>
+      <view class="list-item">
+        <text class="label">总里程</text>
+        <text>{{overview.total_distance_km}}</text>
+      </view>
+      <view class="list-item">
+        <text class="label">总充电次数</text>
+        <text>{{overview.total_charges}}</text>
+      </view>
+      <view class="list-item">
+        <text class="label">总能耗</text>
+        <text>{{overview.total_energy_kwh}}</text>
+      </view>
+      <view class="list-item">
+        <text class="label">当前里程表</text>
+        <text>{{overview.current_odometer_km}}</text>
+      </view>
+      <view class="list-item">
+        <text class="label">首次使用至今</text>
+        <text>{{overview.days_since_first}} 天</text>
+      </view>
+    </view>
+
+    <!-- Efficiency -->
+    <view class="card">
+      <view class="card-title">效率</view>
+      <view class="list-item">
+        <text class="label">能耗 (Wh/km)</text>
+        <text>{{efficiency.wh_per_km_display}}</text>
+      </view>
+    </view>
+
+    <!-- Mileage -->
+    <view class="card">
+      <view class="card-title">月度里程</view>
+      <block wx:if="{{mileage.length === 0}}">
+        <view class="empty-state">
+          <text>暂无数据</text>
+        </view>
+      </block>
+      <block wx:else>
+        <view wx:for="{{mileage}}" wx:key="month" class="list-item">
+          <text>{{item.month}}</text>
+          <text>{{item.km_display}}</text>
+        </view>
+      </block>
+    </view>
+  </block>
+</view>

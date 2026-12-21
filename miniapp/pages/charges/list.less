@@ -1,0 +1,176 @@
+@import '../../app.less';
+
+// ─── Battery Health Row ────────────────────────────────────────────────────────
+.battery-health-row {
+  display: flex;
+  gap: 28rpx;
+  align-items: center;
+}
+
+.gauge-circle {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 50%;
+  border: 10rpx solid @color-accent-dim;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.gauge-pct {
+  font-size: 36rpx;
+  font-weight: 300;
+  color: @color-accent;
+  line-height: 1;
+}
+
+.gauge-label {
+  font-size: 16rpx;
+  color: @color-text-3;
+  letter-spacing: 2rpx;
+  margin-top: 4rpx;
+}
+
+// ─── Health Mini Cards ─────────────────────────────────────────────────────────
+.health-cards {
+  flex: 1;
+  display: flex;
+  gap: 16rpx;
+  min-width: 0;
+}
+
+.health-mini-card {
+  flex: 1;
+  min-width: 0;
+  background: @color-surface-2;
+  border-radius: @radius-md;
+  padding: 20rpx 24rpx;
+  border: 1rpx solid @color-border;
+}
+
+.h-title {
+  display: block;
+  font-size: 18rpx;
+  color: @color-text-3;
+  font-weight: 400;
+  margin-bottom: 10rpx;
+  letter-spacing: 3rpx;
+  text-transform: uppercase;
+}
+
+.h-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  line-height: 1.8;
+}
+
+.h-key {
+  font-size: 20rpx;
+  color: @color-text-3;
+}
+
+.h-val {
+  font-size: 20rpx;
+  color: @color-text;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.h-loss .h-val {
+  color: @color-red;
+}
+
+// ─── Stats Section ─────────────────────────────────────────────────────────────
+.stats-section {
+  padding-bottom: 8rpx;
+}
+
+.stats-placeholder {
+  text-align: center;
+  padding: 20rpx;
+  font-size: 24rpx;
+  color: @color-text-3;
+}
+
+// ─── AC/DC Breakdown ───────────────────────────────────────────────────────────
+.acdc-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.acdc-block {
+  background: @color-surface-2;
+  border-radius: @radius-md;
+  padding: 20rpx 24rpx;
+  border: 1rpx solid @color-border;
+}
+
+.acdc-header {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 8rpx;
+}
+
+.acdc-count {
+  font-size: 22rpx;
+  color: @color-text-2;
+}
+
+.acdc-detail {
+  font-size: 20rpx;
+  color: @color-text-3;
+  letter-spacing: 0.5rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// ─── Since Last Charge ────────────────────────────────────────────────────────
+// ─── Charge Card Content ──────────────────────────────────────────────────────
+.charge-header {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 12rpx;
+}
+
+.charge-addr {
+  font-size: 24rpx;
+  color: @color-text;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.charge-time-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-bottom: 16rpx;
+}
+
+.charge-time {
+  font-size: 22rpx;
+  color: @color-text-3;
+  font-variant-numeric: tabular-nums;
+}
+
+.charge-time-sep {
+  font-size: 20rpx;
+  color: @color-text-3;
+}
+
+.charge-duration {
+  font-size: 20rpx;
+  color: @color-text-3;
+  margin-left: auto;
+}

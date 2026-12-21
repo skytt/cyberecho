@@ -1,0 +1,6 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "f2": "@antv/f-wx"
+  }
+}

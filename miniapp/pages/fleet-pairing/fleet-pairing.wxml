@@ -1,0 +1,86 @@
+<view class="container">
+
+  <!-- Step 1: Pairing -->
+  <view wx:if="{{step === 'pairing'}}" class="step-wrap">
+    <view class="hero">
+      <text class="hero-title">开启实时数据</text>
+      <text class="hero-desc">授权「CyberEcho」接收车辆实时推送，获取更精准的行驶与充电记录</text>
+    </view>
+
+    <view class="card">
+      <view class="card-title">操作步骤</view>
+      <view class="steps-list">
+        <view class="step-item">
+          <text class="step-num">1</text>
+          <view class="step-content">
+            <text class="step-text">复制下方链接，在手机浏览器中打开</text>
+          </view>
+        </view>
+        <view class="step-item">
+          <text class="step-num">2</text>
+          <view class="step-content">
+            <text class="step-text">在 Tesla App 弹出的确认中点击「同意」</text>
+          </view>
+        </view>
+        <view class="step-item">
+          <text class="step-num">3</text>
+          <view class="step-content">
+            <text class="step-text">完成后返回此页面，点击「我已完成授权」</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{pairingURL}}" class="card">
+      <view class="card-title">授权链接</view>
+      <view class="url-box">
+        <text class="url-text" selectable>{{pairingURL}}</text>
+      </view>
+      <view class="url-actions">
+        <button class="btn-secondary" bindtap="onCopyURL">复制链接</button>
+      </view>
+      <view class="vin-hint">
+        <text>车架号: {{vin}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{loadError}}" class="card error-card">
+      <text>{{loadError}}</text>
+    </view>
+
+    <view class="action-group">
+      <button class="btn-primary btn-full" bindtap="onPairingDone" disabled="{{configuring}}">
+        {{configuring ? '配置中...' : '我已完成授权'}}
+      </button>
+    </view>
+  </view>
+
+  <!-- Step 2: Success -->
+  <view wx:elif="{{step === 'success'}}" class="step-wrap">
+    <view class="hero">
+      <text class="hero-icon">✓</text>
+      <text class="hero-title">配置成功</text>
+      <text class="hero-desc">实时数据通道已开启，车辆将自动推送高精度数据</text>
+    </view>
+
+    <button class="btn-primary btn-full" bindtap="onDone">完成</button>
+  </view>
+
+  <!-- Step 3: Error -->
+  <view wx:elif="{{step === 'error'}}" class="step-wrap">
+    <view class="hero">
+      <text class="hero-icon error">!</text>
+      <text class="hero-title">配置失败</text>
+      <text class="hero-desc">{{errorMessage}}</text>
+    </view>
+
+    <view class="card hint-card">
+      <text class="hint-text">请确认已在 Tesla App 中完成授权确认。如果尚未完成，请先按步骤 1-2 操作后再试。</text>
+    </view>
+
+    <view class="action-group">
+      <button class="btn-primary btn-full" bindtap="onRetry">重试</button>
+    </view>
+  </view>
+
+</view>

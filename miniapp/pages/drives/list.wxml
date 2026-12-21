@@ -1,0 +1,115 @@
+<view class="container">
+  <!-- Unbound guide -->
+  <view wx:if="{{!teslaBound}}" class="bind-guide">
+    <view class="hero">
+      <text class="hero-title">行程记录</text>
+      <text class="hero-desc">绑定 Tesla 账号后，自动记录每次行程的里程、能耗、路线等数据</text>
+    </view>
+    <button class="btn-primary btn-full" bindtap="onGoBind">绑定 Tesla 账号</button>
+  </view>
+
+  <block wx:else>
+  <!-- Stats Brief -->
+  <view class="stats-section">
+    <view class="section-header">
+      <text class="section-title">行程统计</text>
+      <picker mode="selector" range="{{rangeLabels}}" value="{{rangeIndex}}" bindchange="onRangeChange">
+        <view class="range-picker">
+          <text>{{rangeLabels[rangeIndex]}}</text>
+          <text class="picker-arrow">▾</text>
+        </view>
+      </picker>
+    </view>
+    <view class="card" wx:if="{{stats}}">
+      <view class="stats-grid stats-grid-5" style="gap: 16rpx;">
+        <view class="stat-cell">
+          <text class="stat-value" style="font-size: 32rpx;">{{stats.driveCount}}<text class="stat-unit"> 次</text></text>
+          <text class="stat-label">行程</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-value" style="font-size: 32rpx;">{{stats.distance}}<text class="stat-unit"> {{stats.distanceUnit}}</text></text>
+          <text class="stat-label">里程</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-value" style="font-size: 32rpx;">{{stats.durationPart1}}<text class="stat-unit"> {{stats.durationUnit1}}</text><block wx:if="{{stats.durationPart2}}"> {{stats.durationPart2}}<text class="stat-unit"> {{stats.durationUnit2}}</text></block></text>
+          <text class="stat-label">时长</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-value" style="font-size: 32rpx;">{{stats.energy}}<text class="stat-unit"> {{stats.energyUnit}}</text></text>
+          <text class="stat-label">耗电</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-value accent" style="font-size: 32rpx;">{{stats.consumption}}<text class="stat-unit"> {{stats.consumptionUnit}}</text></text>
+          <text class="stat-label">能耗</text>
+        </view>
+      </view>
+    </view>
+    <view class="stats-placeholder" wx:elif="{{statsLoading}}">
+      <text>加载中...</text>
+    </view>
+  </view>
+  <view class="divider"></view>
+
+  <!-- Drive List -->
+  <block wx:if="{{months.length > 0}}">
+    <view class="timeline">
+      <view wx:for="{{months}}" wx:key="monthKey" class="month-group">
+        <!-- Month header (sticky within this group) -->
+        <view class="month-header">{{item.monthLabel}}</view>
+
+        <view wx:for="{{item.days}}" wx:for-item="day" wx:key="dateKey" class="date-group">
+          <!-- Left: Date column (sticky within date-group) -->
+          <view class="tl-date-col">
+            <text class="tl-date">{{day.dateLabel}}</text>
+            <text class="tl-weekday">{{day.weekdayLabel}}</text>
+          </view>
+
+          <!-- Right: Cards -->
+          <view class="cards-col">
+            <view wx:for="{{day.items}}" wx:for-item="drive" wx:key="id" class="tl-item">
+              <view
+                class="tl-card"
+                data-id="{{drive.id}}"
+                bindtap="onDriveTap"
+              >
+                <!-- Route: start → end -->
+                <view class="route-rail">
+                  <view class="rail-line-col">
+                    <view class="rail-dot start"></view>
+                    <view class="rail-connector"></view>
+                    <view class="rail-dot end"></view>
+                  </view>
+                  <view class="rail-stops">
+                    <view class="rail-stop">
+                      <text class="time">{{drive.displayStartTime}}</text>
+                      <text class="addr">{{drive.start_address || '未知'}}</text>
+                    </view>
+                    <view class="rail-stop">
+                      <text class="time">{{drive.displayEndTime}}</text>
+                      <text class="addr">{{drive.end_address || '未知'}}</text>
+                    </view>
+                  </view>
+                </view>
+
+                <!-- Meta -->
+                <view class="tl-meta">
+                  <view class="meta-tag">{{drive.displayDistance}}</view>
+                  <view class="meta-tag">{{drive.displayDuration}}</view>
+                  <view class="meta-tag">{{drive.displayEnergy}}</view>
+                  <view class="meta-tag">{{drive.displayBatteryChange}}</view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="load-more" wx:if="{{loading}}">加载中...</view>
+    <view class="load-more" wx:elif="{{!hasMore && months.length > 0}}">— 没有更多了 —</view>
+  </block>
+  <view class="empty-state" wx:else>
+    <text wx:if="{{loading}}">加载中...</text>
+    <text wx:else>暂无行程记录</text>
+  </view>
+  </block>
+</view>

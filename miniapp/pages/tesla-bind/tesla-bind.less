@@ -1,0 +1,112 @@
+@import '../../app.less';
+
+// ─── Region Selection ─────────────────────────────────────────────────────────
+.region-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.region-item {
+  display: flex;
+  flex-direction: column;
+  padding: 36rpx;
+  border-radius: @radius-md;
+  border: 2rpx solid @color-border;
+  transition: all 0.2s;
+
+  &.active {
+    border-color: @color-accent-border;
+    background: @color-accent-dim;
+  }
+
+  &.disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+}
+
+.region-header {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 6rpx;
+}
+
+.region-tag {
+  font-size: 20rpx;
+  color: @color-text-2;
+  background: @color-surface-3;
+  padding: 2rpx 12rpx;
+  border-radius: @radius-sm;
+}
+
+.region-name {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: @color-text;
+}
+
+.region-item > .region-name {
+  margin-bottom: 6rpx;
+}
+
+.region-desc {
+  font-size: 24rpx;
+  color: @color-text-3;
+}
+
+// ─── Security Card ───────────────────────────────────────────────────────────
+.security-card {
+  margin-top: 16rpx;
+}
+
+.security-list {
+  display: flex;
+  flex-direction: column;
+  gap: 28rpx;
+}
+
+.security-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 20rpx;
+}
+
+.security-icon {
+  font-size: 36rpx;
+  flex-shrink: 0;
+  line-height: 1.2;
+}
+
+.security-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.security-main {
+  font-size: 26rpx;
+  color: @color-text;
+  font-weight: 400;
+}
+
+.security-sub {
+  font-size: 22rpx;
+  color: @color-text-3;
+  line-height: 1.5;
+}
+
+// ─── Security Reminder (step 2) ─────────────────────────────────────────────
+.security-reminder {
+  text-align: center;
+  padding: 16rpx 0;
+
+  text {
+    font-size: 22rpx;
+    color: @color-text-3;
+    letter-spacing: 1rpx;
+  }
+}

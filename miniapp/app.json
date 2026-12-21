@@ -1,0 +1,56 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/drives/list",
+    "pages/drives/detail",
+    "pages/charges/list",
+    "pages/charges/detail",
+    "pages/settings/settings",
+    "pages/cars/cars",
+    "pages/geofence/geofence",
+    "pages/tesla-bind/tesla-bind",
+    "pages/fleet-pairing/fleet-pairing"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#111111",
+    "navigationBarTitleText": "CyberEcho",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#111111",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#4A4845",
+    "selectedColor": "#C8F542",
+    "backgroundColor": "#111111",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "概览",
+        "iconPath": "assets/tabbar/tab-overview.png",
+        "selectedIconPath": "assets/tabbar/tab-overview_active.png"
+      },
+      {
+        "pagePath": "pages/drives/list",
+        "text": "行程",
+        "iconPath": "assets/tabbar/tab-drives.png",
+        "selectedIconPath": "assets/tabbar/tab-drives_active.png"
+      },
+      {
+        "pagePath": "pages/charges/list",
+        "text": "电池",
+        "iconPath": "assets/tabbar/tab-charges.png",
+        "selectedIconPath": "assets/tabbar/tab-charges_active.png"
+      },
+      {
+        "pagePath": "pages/settings/settings",
+        "text": "设置",
+        "iconPath": "assets/tabbar/tab-settings.png",
+        "selectedIconPath": "assets/tabbar/tab-settings_active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

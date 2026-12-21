@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "充电详情",
+  "usingComponents": {
+    "f2": "@antv/f-wx",
+    "input-dialog": "/components/input-dialog/input-dialog"
+  }
+}

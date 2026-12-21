@@ -1,0 +1,115 @@
+<view class="container">
+  <view class="empty-state" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+  <block wx:else>
+    <!-- Charge Info Card -->
+    <view class="card" wx:if="{{chargingProcess}}">
+      <view class="charge-card-header">
+        <text class="card-title" style="margin-bottom:0; flex:1;">充电信息</text>
+        <text class="badge {{chargingProcess.charge_type === 'DC' ? 'badge-dc' : 'badge-ac'}}">{{chargingProcess.charge_type === 'DC' ? '快充' : '慢充'}}</text>
+      </view>
+
+      <!-- Address -->
+      <view class="info-block">
+        <text class="info-label">地点</text>
+        <text class="info-value">{{chargingProcess.address || '--'}}</text>
+      </view>
+
+      <view class="stats-grid stats-grid-2" style="gap: 20rpx; margin-top: 24rpx;">
+        <view class="stat-cell">
+          <text class="stat-value accent" style="font-size: 36rpx;">{{chargingProcess.displayEnergyVal}}<text class="stat-unit"> {{chargingProcess.displayEnergyUnit}}</text></text>
+          <text class="stat-label">充电量</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-value" style="font-size: 32rpx;">{{chargingProcess.displayEnergyUsedVal}}<text class="stat-unit"> {{chargingProcess.displayEnergyUsedUnit}}</text></text>
+          <text class="stat-label">电网用电</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-value" style="font-size: 36rpx;">{{chargingProcess.displayBatteryChange}}</text>
+          <text class="stat-label">电量变化</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-value" style="font-size: 36rpx;">{{chargingProcess.displayDurationPart1}}<text class="stat-unit"> {{chargingProcess.displayDurationUnit1}}</text><block wx:if="{{chargingProcess.displayDurationPart2}}"> {{chargingProcess.displayDurationPart2}}<text class="stat-unit"> {{chargingProcess.displayDurationUnit2}}</text></block></text>
+          <text class="stat-label">时长</text>
+        </view>
+      </view>
+
+      <view class="stats-grid stats-grid-3" style="gap: 16rpx; margin-top: 24rpx;">
+        <view class="stat-cell">
+          <text class="stat-value" style="font-size: 32rpx;">{{chargingProcess.displayMaxPowerVal}}<text class="stat-unit"> {{chargingProcess.displayMaxPowerUnit}}</text></text>
+          <text class="stat-label">最大功率</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-value" style="font-size: 32rpx;">{{chargingProcess.displayEfficiencyVal}}<text class="stat-unit"> {{chargingProcess.displayEfficiencyUnit}}</text></text>
+          <text class="stat-label">充电效率</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-value" style="font-size: 32rpx;">{{chargingProcess.displayOutsideTempVal}}<text class="stat-unit"> {{chargingProcess.displayOutsideTempUnit}}</text></text>
+          <text class="stat-label">平均外温</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Cost -->
+    <view class="card" wx:if="{{chargingProcess}}">
+      <view class="charge-card-header">
+        <text class="card-title" style="margin-bottom:0; flex:1;">充电费用</text>
+      </view>
+      <view class="cost-row" bindtap="onEditCost">
+        <text class="cost-value">{{chargingProcess.cost != null ? '¥' + chargingProcess.displayCost : '未记录'}}</text>
+        <view class="btn-link">{{chargingProcess.cost != null ? '修改' : '记录费用'}}</view>
+      </view>
+    </view>
+
+    <!-- Charge Curve Chart -->
+    <view class="card chart-card" wx:if="{{hasChart}}">
+      <view class="card-title">充电曲线</view>
+      <view class="chart-container">
+        <f2 onRender="{{renderChargeChart}}" />
+      </view>
+      <!-- Chart Legend -->
+      <view class="chart-legend">
+        <view class="legend-item">
+          <view class="legend-line accent"></view>
+          <text class="legend-text">充电功率</text>
+        </view>
+        <view class="legend-item">
+          <view class="legend-line blue"></view>
+          <text class="legend-text">剩余电量</text>
+        </view>
+      </view>
+    </view>
+    <view class="card" wx:elif="{{chargingProcess && !hasChart}}">
+      <view class="card-title">充电曲线</view>
+      <view class="empty-state">
+        <text>暂无充电曲线数据</text>
+      </view>
+    </view>
+
+    <!-- Charge Location Map -->
+    <view class="card map-card" wx:if="{{hasLocation}}">
+      <view class="map-card-title">充电地点</view>
+      <map
+        class="charge-map"
+        latitude="{{locationLat}}"
+        longitude="{{locationLng}}"
+        scale="16"
+        markers="{{markers}}"
+      />
+    </view>
+  </block>
+
+  <!-- Cost Dialog -->
+  <input-dialog
+    visible="{{showCostDialog}}"
+    title="充电费用"
+    placeholder="输入金额"
+    prefix="¥"
+    suffix="元"
+    value="{{costInputVal}}"
+    confirmText="保存"
+    bind:cancel="onCostCancel"
+    bind:confirm="onCostConfirm"
+  />
+</view>
